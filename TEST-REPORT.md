@@ -1,13 +1,14 @@
-# Test report — version 0.1.0
+# Test report — version 0.2.0
 
-Tested November 25, 2026 with desktop Anki 25.09.4, its bundled Python 3.13.5, and macOS on Apple silicon.
+Tested December 1, 2026 with desktop Anki 25.09.4, its bundled Python 3.13.5, and macOS on Apple silicon.
 
 ## Results
 
-**26 automated tests passed**, using Anki's actual Rust scheduler and temporary synthetic collections. Coverage includes:
+**32 automated tests passed**, using Anki's actual Rust scheduler and temporary synthetic collections. Coverage includes:
 
 - The 60/61-day threshold, future cards, disabled mode, and custom delays.
-- Complete recall/checkpoint/resume cycles with Hard, Good, and Easy under both FSRS and SM-2.
+- Three-day Hard and seven-day Good checkpoint cycles under FSRS and SM-2, with Easy using its original proposal immediately.
+- Repeated Hard checks preserving the saved interval, early Easy finishing it, native shorter proposals, and existing version 0.1.0 checkpoints.
 - Preservation of FSRS memory states, real answer ratings, repetition counts, and lapse counts.
 - Again on the first review and Again at confirmation; ordinary relearning replaces the saved interval.
 - Atomic undo/redo of the answer, saved state, due date, and review history.
@@ -19,10 +20,11 @@ Tested November 25, 2026 with desktop Anki 25.09.4, its bundled Python 3.13.5, a
 - Preservation of other custom scheduler data, malformed data, the custom-data size limit, and invalid settings.
 - Preparing once per scheduling-state object, waiting for asynchronous custom scheduling, preserving another hook's cancellation, and preparing before button labels render.
 
-**Native GUI tests passed under FSRS and SM-2.** Each started a separate Anki application with an isolated profile, no sync credentials, and the built `.ankiaddon` package. Each exercised:
+**Native GUI tests passed under FSRS and SM-2, with eight review cases per scheduler.** Each started a separate Anki application with an isolated profile, no sync credentials, and the built `.ankiaddon` package. Each exercised:
 
-- A qualifying overdue card showing seven days on the actual rendered answer buttons and saving a seven-day due date after Good.
-- A pending confirmation restoring the saved 320-day interval.
+- A qualifying card showing Hard in three days, Good in seven days, and Easy at its original interval on the actual rendered buttons.
+- Answers of Hard, Good, and Easy committing those corresponding due dates.
+- Pending confirmations restoring the saved interval after Good or Easy; Hard repeating a three-day check and preserving the saved interval.
 - A failed confirmation using normal relearning and clearing the saved interval.
 - A card exactly 60 days overdue keeping normal scheduling.
 - An existing custom scheduling script completing before the add-on applied its policy.
@@ -40,6 +42,6 @@ The follow-up delay was simulated by changing only the synthetic collection's cr
 
 ## Remaining limits
 
-Version 0.1.0 is published on AnkiWeb as an early release tested on Anki 25.09.4. Windows, Linux, other Anki releases, mobile clients, a real study session in the user's add-on environment, and combinations with third-party scheduling add-ons are untested. Mobile clients cannot run the rule. Bulk rescheduling can replace checkpoint dates. With FSRS, restoring the saved interval intentionally takes precedence over a shorter new FSRS proposal.
+Version 0.2.0 is published on AnkiWeb as an early release tested on Anki 25.09.4. Windows, Linux, other Anki releases, mobile clients, a real study session in the user's add-on environment, and combinations with third-party scheduling add-ons are untested. Mobile clients cannot run the rule. Bulk rescheduling can replace checkpoint dates. With FSRS, restoring the saved interval intentionally takes precedence over a shorter new FSRS proposal.
 
 The private method wrapped for rendering is compatibility-sensitive; the manifest limits installation to the tested Anki version. Source, tests, installation instructions, and an AnkiWeb listing draft are included for review before publication.
